@@ -6,7 +6,6 @@ import com.github.leonhad.integration.Link;
 import com.github.leonhad.integration.Staff;
 import com.github.leonhad.utils.CodeValue;
 import com.github.leonhad.utils.ISOLanguage;
-import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import javax.swing.undo.CannotUndoException;
@@ -29,10 +28,6 @@ public class InfoForm extends JDialog {
     );
 
     public static final String UNKNOWN = "Unknown";
-
-    public static final String GROW_WRAP = "grow, wrap";
-
-    public static final String SPAN_GROW_WRAP = "span, grow, wrap";
 
     private final transient Metadata metadata;
 
@@ -244,75 +239,71 @@ public class InfoForm extends JDialog {
         summary.setRows(4);
         summary.setBorder(BorderFactory.createEtchedBorder());
 
-        var panel = new JPanel(new MigLayout("fill", "[][grow][][grow]", ""));
-        panel.add(new JLabel("Title:"));
-        panel.add(titleField, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Series:"));
-        panel.add(series, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Issue/Chapter number:"));
-        panel.add(number, "grow");
-        panel.add(new JLabel("Book count:"));
-        panel.add(count, GROW_WRAP);
-        panel.add(new JLabel("Summary:"));
-        panel.add(new JScrollPane(summary), SPAN_GROW_WRAP);
-        panel.add(new JLabel("Volume:"));
-        panel.add(volume, GROW_WRAP);
-        panel.add(new JLabel("Year:"));
-        panel.add(year, "grow");
-        panel.add(new JLabel("Month:"));
-        panel.add(month, GROW_WRAP);
-        panel.add(new JLabel("Day:"));
-        panel.add(day, "grow");
-        panel.add(new JLabel("Language:"));
-        panel.add(languageIso, GROW_WRAP);
-        panel.add(new JLabel("Writer:"));
-        panel.add(writer, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Penciller:"));
-        panel.add(penciller, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Inker:"));
-        panel.add(inker, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Colorist:"));
-        panel.add(colorist, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Letterer:"));
-        panel.add(letterer, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Cover artist:"));
-        panel.add(coverArtist, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Editor:"));
-        panel.add(editor, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Translator:"));
-        panel.add(translator, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Publisher:"));
-        panel.add(publisher, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Imprint:"));
-        panel.add(imprint, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Genre:"));
-        panel.add(genre, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Tags:"));
-        panel.add(tags, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Web:"));
-        panel.add(web, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Characters:"));
-        panel.add(characters, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Teams:"));
-        panel.add(teams, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Locations:"));
-        panel.add(locations, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Scan Information:"));
-        panel.add(scanInformation, SPAN_GROW_WRAP);
-        panel.add(new JLabel("Format:"));
-        panel.add(format, "grow");
-        panel.add(new JLabel("Age rating:"));
-        panel.add(ageRating, GROW_WRAP);
-        panel.add(new JLabel("Black & white:"));
-        panel.add(blackAndWhite, "grow");
-        panel.add(new JLabel("Manga:"));
-        panel.add(manga, GROW_WRAP);
-        panel.add(new JLabel("Community rating:"));
-        panel.add(communityRating);
-        panel.add(new JLabel("GTIN/ISBN:"));
-        panel.add(gtin, GROW_WRAP);
+        var layout = new GridBagLayout();
+        layout.columnWeights = new double[]{0, 1, 0, 1};
+        var panel = new JPanel(layout);
+        var row = 0;
+        addField(panel, row++, 0, "Title:", titleField, 3, true);
+        addField(panel, row++, 0, "Series:", series, 3, true);
+        addField(panel, row, 0, "Issue/Chapter number:", number, 1, true);
+        addField(panel, row++, 2, "Book count:", count, 1, true);
+        addField(panel, row++, 0, "Summary:", new JScrollPane(summary), 3, true, true);
+        addField(panel, row++, 0, "Volume:", volume, 1, true);
+        addField(panel, row, 0, "Year:", year, 1, true);
+        addField(panel, row++, 2, "Month:", month, 1, true);
+        addField(panel, row, 0, "Day:", day, 1, true);
+        addField(panel, row++, 2, "Language:", languageIso, 1, true);
+        addField(panel, row++, 0, "Writer:", writer, 3, true);
+        addField(panel, row++, 0, "Penciller:", penciller, 3, true);
+        addField(panel, row++, 0, "Inker:", inker, 3, true);
+        addField(panel, row++, 0, "Colorist:", colorist, 3, true);
+        addField(panel, row++, 0, "Letterer:", letterer, 3, true);
+        addField(panel, row++, 0, "Cover artist:", coverArtist, 3, true);
+        addField(panel, row++, 0, "Editor:", editor, 3, true);
+        addField(panel, row++, 0, "Translator:", translator, 3, true);
+        addField(panel, row++, 0, "Publisher:", publisher, 3, true);
+        addField(panel, row++, 0, "Imprint:", imprint, 3, true);
+        addField(panel, row++, 0, "Genre:", genre, 3, true);
+        addField(panel, row++, 0, "Tags:", tags, 3, true);
+        addField(panel, row++, 0, "Web:", web, 3, true);
+        addField(panel, row++, 0, "Characters:", characters, 3, true);
+        addField(panel, row++, 0, "Teams:", teams, 3, true);
+        addField(panel, row++, 0, "Locations:", locations, 3, true);
+        addField(panel, row++, 0, "Scan Information:", scanInformation, 3, true);
+        addField(panel, row, 0, "Format:", format, 1, true);
+        addField(panel, row++, 2, "Age rating:", ageRating, 1, true);
+        addField(panel, row, 0, "Black & white:", blackAndWhite, 1, true);
+        addField(panel, row++, 2, "Manga:", manga, 1, true);
+        addField(panel, row, 0, "Community rating:", communityRating, 1, false);
+        addField(panel, row, 2, "GTIN/ISBN:", gtin, 1, true);
 
         return panel;
+    }
+
+    private static void addField(JPanel panel, int row, int labelColumn, String label, Component field, int fieldSpan, boolean grow) {
+        addGridBagComponent(panel, new JLabel(label), labelColumn, row, 1, 0, 0, GridBagConstraints.NONE);
+        addGridBagComponent(panel, field, labelColumn + 1, row, fieldSpan, grow ? 1 : 0, 0,
+                grow ? GridBagConstraints.BOTH : GridBagConstraints.NONE);
+    }
+
+    private static void addField(JPanel panel, int row, int labelColumn, String label, Component field, int fieldSpan, boolean grow, boolean growVertically) {
+        addGridBagComponent(panel, new JLabel(label), labelColumn, row, 1, 0, 0, GridBagConstraints.NONE);
+        addGridBagComponent(panel, field, labelColumn + 1, row, fieldSpan, grow ? 1 : 0, growVertically ? 1 : 0,
+                growVertically ? GridBagConstraints.BOTH : grow ? GridBagConstraints.HORIZONTAL : GridBagConstraints.NONE);
+    }
+
+    private static void addGridBagComponent(JPanel panel, Component component, int column, int row, int columnSpan,
+                                            double weightX, double weightY, int fill) {
+        var constraints = new GridBagConstraints();
+        constraints.gridx = column;
+        constraints.gridy = row;
+        constraints.gridwidth = columnSpan;
+        constraints.weightx = weightX;
+        constraints.weighty = weightY;
+        constraints.fill = fill;
+        constraints.anchor = GridBagConstraints.LINE_START;
+        constraints.insets = new Insets(2, 4, 2, 4);
+        panel.add(component, constraints);
     }
 
     private void initFieldData() {

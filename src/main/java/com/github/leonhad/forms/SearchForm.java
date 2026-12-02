@@ -5,7 +5,6 @@ import com.github.leonhad.integration.ImageCache;
 import com.github.leonhad.integration.Manga;
 import com.github.leonhad.integration.anilist.AniList;
 import lombok.Getter;
-import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import java.awt.*;
@@ -105,18 +104,58 @@ public class SearchForm extends JDialog {
         result.setCellRenderer(new MangaCellRenderer());
         result.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        var panel = new JPanel(new MigLayout("fill", "[grow][]", ""));
+        var panel = new JPanel(new GridBagLayout());
 
         var scroll = new JScrollPane(result);
         scroll.setPreferredSize(new Dimension(200, 400));
 
-        panel.add(searchField, "grow");
-        panel.add(searchButton, "wrap");
-        panel.add(scroll, "span, grow");
-        panel.add(progressBar, "span, grow");
+        var searchConstraints = new GridBagConstraints();
+        searchConstraints.gridx = 0;
+        searchConstraints.gridy = 0;
+        searchConstraints.weightx = 1;
+        searchConstraints.fill = GridBagConstraints.HORIZONTAL;
+        searchConstraints.insets = new Insets(3, 3, 3, 3);
+        panel.add(searchField, searchConstraints);
 
-        panel.add(new JPanel());
-        panel.add(selectButton, "align trailing");
+        var buttonConstraints = new GridBagConstraints();
+        buttonConstraints.gridx = 1;
+        buttonConstraints.gridy = 0;
+        buttonConstraints.insets = new Insets(3, 3, 3, 3);
+        panel.add(searchButton, buttonConstraints);
+
+        var scrollConstraints = new GridBagConstraints();
+        scrollConstraints.gridx = 0;
+        scrollConstraints.gridy = 1;
+        scrollConstraints.gridwidth = 2;
+        scrollConstraints.weightx = 1;
+        scrollConstraints.weighty = 1;
+        scrollConstraints.fill = GridBagConstraints.BOTH;
+        scrollConstraints.insets = new Insets(3, 3, 3, 3);
+        panel.add(scroll, scrollConstraints);
+
+        var progressConstraints = new GridBagConstraints();
+        progressConstraints.gridx = 0;
+        progressConstraints.gridy = 2;
+        progressConstraints.gridwidth = 2;
+        progressConstraints.weightx = 1;
+        progressConstraints.fill = GridBagConstraints.HORIZONTAL;
+        progressConstraints.insets = new Insets(3, 3, 3, 3);
+        panel.add(progressBar, progressConstraints);
+
+        var fillerConstraints = new GridBagConstraints();
+        fillerConstraints.gridx = 0;
+        fillerConstraints.gridy = 3;
+        fillerConstraints.weightx = 1;
+        fillerConstraints.fill = GridBagConstraints.HORIZONTAL;
+        fillerConstraints.insets = new Insets(3, 3, 3, 3);
+        panel.add(new JPanel(), fillerConstraints);
+
+        var selectConstraints = new GridBagConstraints();
+        selectConstraints.gridx = 1;
+        selectConstraints.gridy = 3;
+        selectConstraints.anchor = GridBagConstraints.LINE_END;
+        selectConstraints.insets = new Insets(3, 3, 3, 3);
+        panel.add(selectButton, selectConstraints);
 
         return panel;
     }
