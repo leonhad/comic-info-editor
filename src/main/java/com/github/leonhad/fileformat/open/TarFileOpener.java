@@ -34,6 +34,7 @@ public class TarFileOpener extends FileOpener {
     public void open(File file) throws IOException {
         imageList = new ArrayList<>();
         comicInfo = null;
+        var limits = new ArchiveReadLimits();
 
         try (var fis = new FileInputStream(file);
              var bos = new BufferedInputStream(fis);
@@ -41,15 +42,15 @@ public class TarFileOpener extends FileOpener {
 
             TarArchiveEntry entry;
             while ((entry = tarInputStream.getNextEntry()) != null) {
+                limits.beginEntry();
                 var name = entry.getName();
                 if (FileFactory.isValidImage(name)) {
-                    var bytes = tarInputStream.readAllBytes();
+                    var bytes = limits.read(tarInputStream, ArchiveReadLimits.MAX_ENTRY_SIZE);
                     imageList.add(new ImageMetadata(name, bytes));
                 } else if ("ComicInfo.xml".equals(name)) {
-                    comicInfo = tarInputStream.readAllBytes();
+                    comicInfo = limits.read(tarInputStream, ArchiveReadLimits.MAX_COMIC_INFO_SIZE);
                 } else {
-                    // Skip other entries
-                    tarInputStream.readAllBytes();
+                    limits.discard(tarInputStream);
                 }
             }
         }

@@ -30,8 +30,12 @@ public abstract class MangaQuery {
                 .map(Object::toString)
                 .map(x -> {
                     try {
-                        return URI.create(x).toURL();
-                    } catch (MalformedURLException e) {
+                        var uri = URI.create(x);
+                        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null) {
+                            return null;
+                        }
+                        return uri.toURL();
+                    } catch (IllegalArgumentException | MalformedURLException e) {
                         return null;
                     }
                 }).orElse(null);

@@ -33,42 +33,37 @@ public class ZipFileOpener extends FileOpener {
 
     @Override
     public void open(File file) throws IOException {
-        var zipFile = new ZipFile(file);
-
-        imageList = getImageList(zipFile);
+        imageList = new ArrayList<>();
         comicInfo = null;
 
-        if (imageList.isEmpty()) {
-            throw new IOException("No image found");
-        }
+        try (var zipFile = new ZipFile(file)) {
+            var limits = new ArchiveReadLimits();
+            var entries = zipFile.entries();
+            while (entries.hasMoreElements()) {
+                var entry = entries.nextElement();
+                limits.beginEntry();
 
-        try {
-            var info = zipFile.getEntry("ComicInfo.xml");
-            if (info != null) {
-                try (var input = zipFile.getInputStream(info)) {
-                    comicInfo = input.readAllBytes();
+                if (entry.isDirectory()) {
+                    continue;
+                }
+
+                var name = entry.getName();
+                if (FileFactory.isValidImage(name)) {
+                    try (var input = zipFile.getInputStream(entry)) {
+                        imageList.add(new ImageMetadata(name, limits.read(input, ArchiveReadLimits.MAX_ENTRY_SIZE)));
+                    }
+                } else if ("ComicInfo.xml".equals(name)) {
+                    try (var input = zipFile.getInputStream(entry)) {
+                        comicInfo = limits.read(input, ArchiveReadLimits.MAX_COMIC_INFO_SIZE);
+                    }
                 }
             }
-        } catch (IOException e) {
-            // Not used.
-        }
-    }
 
-    private static List<ImageMetadata> getImageList(ZipFile zipFile) throws IOException {
-        var imageList = new ArrayList<ImageMetadata>();
-        var i = zipFile.entries().asIterator();
-        while (i.hasNext()) {
-            var entry = i.next();
-            var name = entry.getName();
-            if (FileFactory.isValidImage(name)) {
-                var input = zipFile.getInputStream(entry);
-                var bytes = input.readAllBytes();
+            imageList.sort(Comparator.comparing(ImageMetadata::getFileName, String.CASE_INSENSITIVE_ORDER));
 
-                imageList.add(new ImageMetadata(name, bytes));
+            if (imageList.isEmpty()) {
+                throw new IOException("No image found");
             }
         }
-
-        imageList.sort(Comparator.comparing(ImageMetadata::getFileName, String.CASE_INSENSITIVE_ORDER));
-        return imageList;
     }
 }

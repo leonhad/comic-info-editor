@@ -37,17 +37,23 @@ public class SevenZipFileOpener extends FileOpener {
         try (var sevenZFile = SevenZFile.builder().setFile(file).get()) {
             imageList = new ArrayList<>();
             comicInfo = null;
+            var limits = new ArchiveReadLimits();
 
             for (SevenZArchiveEntry entry : sevenZFile.getEntries()) {
+                limits.beginEntry();
+                if (entry.isDirectory()) {
+                    continue;
+                }
+
                 var name = entry.getName();
                 if (FileFactory.isValidImage(name)) {
                     try (var input = sevenZFile.getInputStream(entry)) {
-                        var bytes = input.readAllBytes();
+                        var bytes = limits.read(input, ArchiveReadLimits.MAX_ENTRY_SIZE);
                         imageList.add(new ImageMetadata(name, bytes));
                     }
                 } else if ("ComicInfo.xml".equals(name)) {
                     try (var input = sevenZFile.getInputStream(entry)) {
-                        comicInfo = input.readAllBytes();
+                        comicInfo = limits.read(input, ArchiveReadLimits.MAX_COMIC_INFO_SIZE);
                     }
                 }
             }

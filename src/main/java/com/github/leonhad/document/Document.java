@@ -120,10 +120,7 @@ public class Document {
         this.metadata = new Metadata();
 
         try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-            factory.setExpandEntityReferences(false);
-
+            DocumentBuilderFactory factory = createSecureDocumentBuilderFactory();
             var documentBuilder = factory.newDocumentBuilder();
             org.jdom2.Document document;
             document = new DOMBuilder().build(documentBuilder.parse(new ByteArrayInputStream(comicInfo)));
@@ -179,6 +176,20 @@ public class Document {
         } catch (ParserConfigurationException | SAXException e) {
             throw new IOException(e);
         }
+    }
+
+    static DocumentBuilderFactory createSecureDocumentBuilderFactory() throws ParserConfigurationException {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        factory.setExpandEntityReferences(false);
+        factory.setXIncludeAware(false);
+        return factory;
     }
 
     private void processMetadata(Element pages, List<ImageMetadata> imageList) {

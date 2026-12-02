@@ -37,6 +37,7 @@ public class RarFileOpener extends FileOpener {
              var archive = new Archive(buffer)) {
             imageList = new ArrayList<>();
             comicInfo = null;
+            var limits = new ArchiveReadLimits();
 
             while (true) {
                 var fileHeader = archive.nextFileHeader();
@@ -44,13 +45,19 @@ public class RarFileOpener extends FileOpener {
                     break;
                 }
 
-                var name = fileHeader.getFileName();
-                var out = new ByteArrayOutputStream();
-                archive.extractFile(fileHeader, out);
+                limits.beginEntry();
+                if (fileHeader.isDirectory()) {
+                    continue;
+                }
 
+                var name = fileHeader.getFileName();
                 if (FileFactory.isValidImage(name)) {
+                    var out = new ByteArrayOutputStream();
+                    archive.extractFile(fileHeader, limits.newLimitedOutputStream(out, ArchiveReadLimits.MAX_ENTRY_SIZE));
                     imageList.add(new ImageMetadata(name, out.toByteArray()));
                 } else if ("ComicInfo.xml".equals(name)) {
+                    var out = new ByteArrayOutputStream();
+                    archive.extractFile(fileHeader, limits.newLimitedOutputStream(out, ArchiveReadLimits.MAX_COMIC_INFO_SIZE));
                     comicInfo = out.toByteArray();
                 }
             }

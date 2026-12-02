@@ -40,17 +40,18 @@ public class MangaCellRenderer extends JPanel implements ListCellRenderer<Manga>
             description.setText("");
             imageLabel.setIcon(null);
         } else {
-            titleLabel.setText(value.getTitle());
+            var title = value.getTitle();
+            titleLabel.setText(title == null ? "" : escapeHtml(title));
             titleLabel.setFont(list.getFont().deriveFont(Font.BOLD));
 
             String html = value.getDescription();
             if (html != null && !html.isEmpty()) {
-                description.setText("<html><div style=\"width:350px\">" + html + "</div></html>");
+                description.setText("<html><div style=\"width:350px\">" + escapeHtml(html).replace("\n", "<br>") + "</div></html>");
             } else {
                 description.setText("");
             }
 
-            if (value.getCoverImage() != null) {
+            if (isTrustedCoverImage(value.getCoverImage())) {
                 try {
                     var image = ImageCache.get(value.getCoverImage());
                     imageLabel.setIcon(image);
@@ -78,5 +79,27 @@ public class MangaCellRenderer extends JPanel implements ListCellRenderer<Manga>
         setEnabled(list.isEnabled());
         setFont(list.getFont());
         return this;
+    }
+
+    static boolean isTrustedCoverImage(java.net.URL url) {
+        if (url == null || !"https".equalsIgnoreCase(url.getProtocol()) || url.getUserInfo() != null) {
+            return false;
+        }
+
+        var host = url.getHost();
+        if (host == null || host.isEmpty()) {
+            return false;
+        }
+
+        host = host.toLowerCase(java.util.Locale.ROOT);
+        return host.equals("anilist.co") || host.endsWith(".anilist.co");
+    }
+
+    static String escapeHtml(String text) {
+        return text.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
     }
 }
