@@ -374,4 +374,8 @@ public class Document {
     public BufferedImage getCurrentImage() {
         return imageList.get(index).getBuffer();
     }
+
+    public ImageMetadata getCurrentImageMetadata() {
+        return imageList.get(index);
+    }
 }

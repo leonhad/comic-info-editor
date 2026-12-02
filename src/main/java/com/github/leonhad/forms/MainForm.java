@@ -1,6 +1,7 @@
 package com.github.leonhad.forms;
 
 import com.github.leonhad.components.ImageComponent;
+import com.github.leonhad.components.PageImageLoader;
 import com.github.leonhad.components.StatusBar;
 import com.github.leonhad.document.Document;
 import com.github.leonhad.document.PageType;
@@ -12,6 +13,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.Optional;
@@ -21,6 +24,8 @@ public class MainForm extends JFrame {
     private transient Document document;
 
     private final ImageComponent imageComponent = new ImageComponent();
+
+    private final PageImageLoader pageImageLoader = new PageImageLoader();
 
     private final JMenuItem saveMenu = new JMenuItem("Save");
 
@@ -32,6 +37,12 @@ public class MainForm extends JFrame {
 
     public MainForm(String[] args) {
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                pageImageLoader.close();
+            }
+        });
         setTitle(Constants.TITLE);
         setSize(800, 600);
         setLocationRelativeTo(null);
@@ -257,36 +268,40 @@ public class MainForm extends JFrame {
     }
 
     private void showImage() {
-        imageComponent.setImage(document.getCurrentImage());
         int height = imageComponent.getHeight();
         float proportion = document.getHeight() / (float) height;
 
         imageComponent.setPreferredSize(new Dimension((int) (document.getWidth() / proportion), height));
         this.pack();
+        imageComponent.setImage(null);
+        loadCurrentImage();
     }
 
     private void nextPage() {
         document.nextPage();
-        imageComponent.setImage(document.getCurrentImage());
-        this.getContentPane().repaint();
+        loadCurrentImage();
     }
 
     private void previousPage() {
         document.previousPage();
-        imageComponent.setImage(document.getCurrentImage());
-        this.getContentPane().repaint();
+        loadCurrentImage();
     }
 
     private void firstPage() {
         document.firstPage();
-        imageComponent.setImage(document.getCurrentImage());
-        this.getContentPane().repaint();
+        loadCurrentImage();
     }
 
     private void lastPage() {
         document.lastPage();
-        imageComponent.setImage(document.getCurrentImage());
-        this.getContentPane().repaint();
+        loadCurrentImage();
+    }
+
+    private void loadCurrentImage() {
+        pageImageLoader.load(document.getCurrentImageMetadata(), image -> {
+            imageComponent.setImage(image);
+            imageComponent.repaint();
+        });
     }
 
     private void save() {
