@@ -18,6 +18,7 @@ public class AboutForm extends JDialog {
         setTitle("About");
 
         var panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         var image = new JLabel();
         var icon = Toolkit.getDefaultToolkit().getImage(MainForm.class.getResource("/images/icon.png"));
